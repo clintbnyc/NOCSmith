@@ -38,7 +38,7 @@ unsupported controller/API combinations may not receive fixes. Stable GHCR
 releases use exact semantic-version tags; deployments should pin the published
 image digest when reproducible rollback matters.
 
-The connector is intended for a current .NET 10 runtime and a compatible UniFi
+The connector is intended for a current .NET 11 runtime and a compatible UniFi
 Network Integration API. Run `doctor` after upgrades and before exposing a new
 transport.
 

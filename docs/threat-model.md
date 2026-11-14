@@ -17,7 +17,7 @@ boundary, or materially different secret-handling path.
 ## Overview
 
 NOCsmith, whose legacy compatibility identifiers include `unifi-mcp`, is a private
-.NET 10 Model Context Protocol connector for a UniFi Network controller and,
+.NET 11 Model Context Protocol connector for a UniFi Network controller and,
 optionally, the UniFi Site Manager stable-v1 API. It turns MCP tool calls into:
 
 - reads and writes defined by the reviewed embedded UniFi Network OpenAPI
@@ -583,3 +583,15 @@ Examples:
 Pure code-quality issues, speculative attacks without the required attacker
 control, and behavior fully contained by an explicit fail-closed check are not
 security findings unless a concrete security impact is demonstrated.
+
+## Network 11.1.47 contract review (2026-11-13)
+
+The embedded contract retains the same 73 operation IDs, methods, and paths.
+New firewall flow-reporting and source-domain fields remain subject to schema
+validation and the existing preview, single-use confirmation, and drift checks.
+Switch-stack and radio changes affect reviewed response schemas. Site Manager
+remains independent stable-v1, with no additional origins or resources enabled.
+
+The runtime baseline is .NET 11 only, with SDK 11.0.100 and ASP.NET 11.0.0
+digest-pinned Ubuntu Resolute images. SQLite packages are upgraded together
+with regenerated locks; journal and security regression tests remain required.

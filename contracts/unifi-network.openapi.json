@@ -934,6 +934,10 @@
           },
           "source": {
             "$ref": "#/components/schemas/Firewall policy source"
+          },
+          "reportFlowEnabled": {
+            "type": "boolean",
+            "description": "Report traffic matched by this policy in Insights Flows. Defaults to true when omitted."
           }
         },
         "required": [
@@ -1678,6 +1682,10 @@
           },
           "source": {
             "$ref": "#/components/schemas/Firewall policy source"
+          },
+          "reportFlowEnabled": {
+            "type": "boolean",
+            "description": "Report traffic matched by this policy in Insights Flows. Always false for the predefined Allow Return Traffic policies and the predefined policies allowing only multicast or IPv6 neighbor discovery traffic, which are never reported."
           }
         },
         "required": [
@@ -1690,6 +1698,7 @@
           "loggingEnabled",
           "metadata",
           "name",
+          "reportFlowEnabled",
           "source"
         ],
         "type": "object"
@@ -2769,7 +2778,8 @@
             "PORT": "#/components/schemas/IntegrationFirewallPolicySourcePortFilterDto",
             "REGION": "#/components/schemas/IntegrationFirewallPolicySourceRegionFilterDto",
             "SITE_TO_SITE_VPN_TUNNEL": "#/components/schemas/IntegrationFirewallPolicySourceSiteToSiteVpnTunnelFilterDto",
-            "VPN_SERVER": "#/components/schemas/IntegrationFirewallPolicySourceVpnServerFilterDto"
+            "VPN_SERVER": "#/components/schemas/IntegrationFirewallPolicySourceVpnServerFilterDto",
+            "DOMAIN": "#/components/schemas/IntegrationFirewallPolicySourceDomainFilterDto"
           },
           "propertyName": "type"
         },
@@ -6074,6 +6084,17 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/LAG details"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "members": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IntegrationLagMemberDto"
+                }
+              }
+            }
           }
         ],
         "required": [
@@ -6287,6 +6308,12 @@
               "mcLagDomainId": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IntegrationLagMemberDto"
+                }
               }
             },
             "type": "object"
@@ -6735,26 +6762,30 @@
             },
             "type": "array"
           },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/IntegrationSwitchStackMemberDto"
-            },
-            "minItems": 2,
-            "type": "array"
-          },
           "metadata": {
             "$ref": "#/components/schemas/User defined entity metadata"
           },
           "name": {
             "type": "string"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationSwitchStackUnitDto"
+            },
+            "minItems": 2
           }
         },
         "required": [
           "id",
           "lags",
-          "members",
           "metadata",
-          "name"
+          "name",
+          "units"
         ],
         "type": "object"
       },
@@ -6806,6 +6837,12 @@
               "switchStackId": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IntegrationSwitchStackLagMemberDto"
+                }
               }
             },
             "type": "object"
@@ -6826,7 +6863,7 @@
           },
           "members": {
             "items": {
-              "$ref": "#/components/schemas/IntegrationLagMemberDto"
+              "$ref": "#/components/schemas/IntegrationSwitchStackLagMemberDto"
             },
             "minItems": 1,
             "type": "array"
@@ -6839,18 +6876,6 @@
           "id",
           "members",
           "metadata"
-        ],
-        "type": "object"
-      },
-      "IntegrationSwitchStackMemberDto": {
-        "properties": {
-          "deviceId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "deviceId"
         ],
         "type": "object"
       },
@@ -7943,12 +7968,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/IntegrationLagMemberDto"
-            },
-            "type": "array"
-          },
           "metadata": {
             "$ref": "#/components/schemas/User defined entity metadata"
           },
@@ -7958,7 +7977,6 @@
         },
         "required": [
           "id",
-          "members",
           "metadata",
           "type"
         ],
@@ -8038,6 +8056,7 @@
         "properties": {
           "frequencyGHz": {
             "enum": [
+              0.9,
               2.4,
               5,
               6,
@@ -8413,7 +8432,8 @@
               "NEXT_AI",
               "WIFI",
               "NAT_RULE",
-              "SD_WAN"
+              "SD_WAN",
+              "WAN"
             ],
             "type": "string"
           }
@@ -8559,6 +8579,10 @@
         "properties": {
           "loggingEnabled": {
             "type": "boolean"
+          },
+          "reportFlowEnabled": {
+            "type": "boolean",
+            "description": "Report traffic matched by this policy in Insights Flows. Ignored for the predefined Allow Return Traffic policies and the predefined policies allowing only multicast or IPv6 neighbor discovery traffic, which are never reported."
           }
         },
         "type": "object"
@@ -10111,6 +10135,7 @@
           },
           "frequencyGHz": {
             "enum": [
+              0.9,
               2.4,
               5,
               6,
@@ -10126,14 +10151,27 @@
               "802.11n",
               "802.11ac",
               "802.11ax",
-              "802.11be"
+              "802.11be",
+              "802.11ah"
             ],
             "type": "string"
+          },
+          "txPowerMode": {
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CUSTOM",
+              "DISABLED"
+            ]
           }
         },
         "required": [
           "channelWidthMHz",
           "frequencyGHz",
+          "txPowerMode",
           "wlanStandard"
         ],
         "type": "object"
@@ -10193,6 +10231,81 @@
         "required": [
           "type"
         ]
+      },
+      "IntegrationFirewallPolicySourceDomainFilterDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Firewall policy source traffic filter"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "domainFilter": {
+                "$ref": "#/components/schemas/Firewall policy domain filter",
+                "description": "Match source traffic by domains."
+              },
+              "portFilter": {
+                "$ref": "#/components/schemas/Firewall policy port filter",
+                "description": "Match source traffic additionally by ports. If null, match all ports."
+              }
+            }
+          }
+        ],
+        "required": [
+          "domainFilter"
+        ]
+      },
+      "IntegrationSwitchStackLagMemberDto": {
+        "type": "object",
+        "properties": {
+          "unitMacAddress": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "portIdxs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "required": [
+          "portIdxs",
+          "unitId",
+          "unitMacAddress"
+        ]
+      },
+      "IntegrationSwitchStackUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "macAddress": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ACTIVE_CONTROLLER",
+              "BACKUP_CONTROLLER",
+              "MEMBER"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "id",
+          "macAddress"
+        ]
       }
     }
   },
@@ -10200,7 +10313,7 @@
     "description": "",
     "license": {},
     "title": "UniFi Network API",
-    "version": "10.5.67"
+    "version": "11.1.47"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -12982,7 +13095,7 @@
     },
     "/v1/sites/{siteId}/switching/switch-stacks": {
       "get": {
-        "description": "Retrieve a paginated list of all Switch Stacks on a site.\n\n<details>\n<summary>Filterable properties (click to expand)</summary>\n\n|Name|Type|Allowed functions|\n|-|-|-|\n|`id`|`UUID`|`eq` `ne` `in` `notIn`|\n|`name`|`STRING`|`eq` `ne` `in` `notIn` `like`|\n|`members.deviceId`|`SET(UUID)`|`contains` `containsAny` `containsAll` `containsExactly`|\n|`metadata.origin`|`STRING`|`eq` `ne` `in` `notIn`|\n</details>",
+        "description": "Retrieve a paginated list of all Switch Stacks on a site.\n\n<details>\n<summary>Filterable properties (click to expand)</summary>\n\n|Name|Type|Allowed functions|\n|-|-|-|\n|`id`|`UUID`|`eq` `ne` `in` `notIn`|\n|`name`|`STRING`|`eq` `ne` `in` `notIn` `like`|\n|`units.id`|`SET(INTEGER)`|`contains` `containsAny` `containsAll` `containsExactly`|\n|`units.macAddress`|`SET(STRING)`|`contains` `containsAny` `containsAll` `containsExactly`|\n|`metadata.origin`|`STRING`|`eq` `ne` `in` `notIn`|\n</details>",
         "operationId": "getSwitchStackPage",
         "parameters": [
           {
@@ -13804,6 +13917,10 @@
       "name": "Hotspot"
     },
     {
+      "description": "Describes the calls the Hotspot makes to your own system: webhooks that report guest sign-ins\nand personal WiFi passwords, and External Authorization, which asks your system whether a guest may go online.\n\nAll calls are `POST` requests with a JSON body, sent from the console to the HTTPS URL set on the Hotspot page.\n\n### Headers\n\n- `Content-Type`: `application/json; charset=UTF-8`\n- `User-Agent`: `UniFi-Network-Webhook`\n- `X-UniFi-Event`: the event name, same as `event` in the body\n- `X-UniFi-Signature`: `t=<unix seconds>,v1=<hex HMAC-SHA256>`, sent when signing is on\n\n### Verifying the Signature\n\nCompute `HMAC-SHA256(secret, \"<t>.<raw request body>\")`, hex-encode it and compare it with `v1` in constant time.\nReject requests whose `t` is more than a few minutes old. The `whsec_…` secret is shown on the Hotspot page.\nWebhook signing is optional, External Authorization is always signed.\n\n### Common Fields\n\n- `event`, `site_id`, `sent_at` (unix seconds)\n- `guest.mac`\n- `guest.email`, `guest.first_name`, `guest.last_name`, `guest.room_number`, `guest.marketing_opt_in`:\n  only when the portal collected them\n\nFields without a value are left out.\n\n### Webhooks\n\nReply with any `2xx` status within 10 seconds; the body is ignored.\nGuest data webhooks are retried after 5 and 30 seconds when your host can't be resolved or reached,\nor answers with HTTP `429` or `5xx`. A reply that takes longer than 10 seconds is not retried.\n\n#### `guest.signed_in`\n\nSent when a guest signs in on the portal.\n\n```json\n{\n  \"event\": \"guest.signed_in\",\n  \"site_id\": \"59fe2095-8b3b-4886-a7b9-dd71f78517ef\",\n  \"guest\": { \"mac\": \"ba:42:8b:0d:f4:9c\", \"email\": \"guest@example.com\" },\n  \"access_point_mac\": \"84:78:48:1a:8e:53\",\n  \"ssid\": \"Hotel Guest\",\n  \"authorized_by\": \"password\",\n  \"authorized_at\": 1793197902,\n  \"expires_at\": 1793226702,\n  \"sent_at\": 1793197902\n}\n```\n\n#### `personal_wifi_password.created`\n\nSent when a guest gets their own WiFi password. Uses the same URL and secret as the guest data webhook.\nThe body contains the password, so verify the signature.\n\n```json\n{\n  \"event\": \"personal_wifi_password.created\",\n  \"site_id\": \"59fe2095-8b3b-4886-a7b9-dd71f78517ef\",\n  \"guest\": { \"mac\": \"ba:42:8b:0d:f4:9c\", \"email\": \"guest@example.com\" },\n  \"ssid\": \"Hotel Residents\",\n  \"password\": \"smart-despair-already-9192\",\n  \"expires_at\": 1793226702,\n  \"sent_at\": 1793197902\n}\n```\n\n#### `test`\n\nSent by the Test button: `event`, `site_id` and `sent_at` only.\n\n### External Authorization\n\nThe guest fills in the portal form, the console sends `guest.verify` to your URL and waits for your answer.\nWhen you approve, the console authorizes the guest itself; no other API call is needed.\n\n```json\n{\n  \"event\": \"guest.verify\",\n  \"site_id\": \"59fe2095-8b3b-4886-a7b9-dd71f78517ef\",\n  \"guest\": {\n    \"mac\": \"7e:a9:85:8b:ca:5b\",\n    \"email\": \"guest@example.com\",\n    \"first_name\": \"Jane\",\n    \"last_name\": \"Doe\",\n    \"room_number\": \"101\",\n    \"marketing_opt_in\": true\n  },\n  \"access_point_mac\": \"94:2a:6f:42:e8:d3\",\n  \"ssid\": \"Hotel Guest\",\n  \"sent_at\": 1793276267\n}\n```\n\nReply with a `2xx` status and a JSON body of at most 4 KB:\n\n- `{\"approved\": true}`: the guest goes online for the Hotspot's usual duration;\n- `{\"approved\": true, \"expires_at\": 1793300000}`: the guest goes online until that time (unix seconds, at most 30 days);\n- `{\"approved\": false}`: the portal tells the guest their details could not be verified.\n\nAn approval can also set the guest's own limits, like a voucher:\n\n- `rate_limit_up_kbps`, `rate_limit_down_kbps`: upload and download speed, 2 to 100000 kbps;\n- `data_limit_mb`: data the guest may use, 1 to 1048576 MB.\n\nWhen any of them is set, it replaces the WiFi's speed limits for this guest, and one left out means no limit.\nFor example `{\"approved\": true, \"rate_limit_down_kbps\": 10000, \"data_limit_mb\": 500}`.\n\nAny other answer, including a limit outside these ranges, is treated as a rejection. Without an answer within the configured timeout (60 seconds by default),\nor on a non-`2xx` status, the guest is not let online. A guest device can try at most 5 times in 10 minutes.",
+      "name": "Hotspot Webhooks & External Authorization"
+    },
+    {
       "description": "Endpoints for managing custom firewall zones and policies within a site.\nDefine or update network segmentation and security boundaries.",
       "name": "Firewall"
     },
@@ -13812,8 +13929,8 @@
       "name": "Access Control (ACL Rules)"
     },
     {
-      "description": "Endpoints for managing switching features like Switch Stacking and LAG.",
-      "name": "Switching"
+      "name": "Switching",
+      "description": "Endpoints for managing switching features like Switch Stacking and LAG."
     },
     {
       "name": "DNS Policies",

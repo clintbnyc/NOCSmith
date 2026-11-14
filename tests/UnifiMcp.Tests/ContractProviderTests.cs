@@ -14,13 +14,13 @@ public sealed class ContractProviderTests
     {
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.5.67"),
+            new StubControllerClient("11.1.47"),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
 
-        Assert.Equal("10.5.67", provider.LiveApplicationVersion);
-        Assert.Equal("10.5.67", provider.Current.Version);
+        Assert.Equal("11.1.47", provider.LiveApplicationVersion);
+        Assert.Equal("11.1.47", provider.Current.Version);
         Assert.Equal("embedded", provider.Current.Source);
         Assert.Equal("embedded-match", provider.Status);
         Assert.Null(provider.LastProbeWarning);
@@ -30,8 +30,8 @@ public sealed class ContractProviderTests
     public async Task Matching_authenticated_api_docs_contract_is_selected_first()
     {
         var client = new StubControllerClient(
-            "10.5.67",
-            CreateContract("10.5.67"));
+            "11.1.47",
+            CreateContract("11.1.47"));
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
             client,
@@ -50,7 +50,7 @@ public sealed class ContractProviderTests
     {
         var embedded = OpenApiContract.LoadEmbedded();
         var reviewedWrite = embedded.GetOperation("createVouchers", requireRead: false);
-        var controllerContract = CreateContract("10.5.67");
+        var controllerContract = CreateContract("11.1.47");
         controllerContract["paths"]!["/v1/controller-only"] = new JsonObject
         {
             ["post"] = new JsonObject
@@ -93,7 +93,7 @@ public sealed class ContractProviderTests
         };
         var provider = new ContractProvider(
             embedded,
-            new StubControllerClient("10.5.67", controllerContract),
+            new StubControllerClient("11.1.47", controllerContract),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -122,7 +122,7 @@ public sealed class ContractProviderTests
     [Fact]
     public async Task Matching_controller_contract_can_supply_response_compatibility_for_reviewed_operation()
     {
-        var controllerContract = CreateContract("10.5.67");
+        var controllerContract = CreateContract("11.1.47");
         controllerContract["components"] = new JsonObject
         {
             ["schemas"] = new JsonObject
@@ -155,7 +155,7 @@ public sealed class ContractProviderTests
         };
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.5.67", controllerContract),
+            new StubControllerClient("11.1.47", controllerContract),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -170,7 +170,7 @@ public sealed class ContractProviderTests
     {
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient(null, CreateContract("10.5.67")),
+            new StubControllerClient(null, CreateContract("11.1.47")),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -188,7 +188,7 @@ public sealed class ContractProviderTests
     public async Task Controller_contract_with_malformed_response_reference_falls_back_to_embedded(
         string malformedReference)
     {
-        var controllerContract = CreateContract("10.5.67");
+        var controllerContract = CreateContract("11.1.47");
         JsonNode reference = malformedReference switch
         {
             "missing-target" => JsonValue.Create("#/components/schemas/MissingResponse"),
@@ -201,7 +201,7 @@ public sealed class ContractProviderTests
             new JsonObject { ["$ref"] = reference });
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.5.67", controllerContract),
+            new StubControllerClient("11.1.47", controllerContract),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -213,7 +213,7 @@ public sealed class ContractProviderTests
     [Fact]
     public async Task Controller_contract_with_excessive_response_schema_graph_falls_back_to_embedded()
     {
-        var controllerContract = CreateContract("10.5.67");
+        var controllerContract = CreateContract("11.1.47");
         var schemas = new JsonObject();
         for (var index = 0; index < 5000; index++)
         {
@@ -236,7 +236,7 @@ public sealed class ContractProviderTests
             (2 * 1024 * 1024) - 1);
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.5.67", controllerContract),
+            new StubControllerClient("11.1.47", controllerContract),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -248,7 +248,7 @@ public sealed class ContractProviderTests
     [Fact]
     public async Task Bounded_branching_controller_response_schema_preserves_capability_detection()
     {
-        var controllerContract = CreateContract("10.5.67");
+        var controllerContract = CreateContract("11.1.47");
         var schemas = new JsonObject();
         for (var index = 0; index < 40; index++)
         {
@@ -274,7 +274,7 @@ public sealed class ContractProviderTests
             new JsonObject { ["$ref"] = "#/components/schemas/Response0" });
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.5.67", controllerContract),
+            new StubControllerClient("11.1.47", controllerContract),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
@@ -288,13 +288,13 @@ public sealed class ContractProviderTests
     {
         var provider = new ContractProvider(
             OpenApiContract.LoadEmbedded(),
-            new StubControllerClient("10.6.0", CreateContract("10.5.67")),
+            new StubControllerClient("10.6.0", CreateContract("11.1.47")),
             NullLogger<ContractProvider>.Instance);
 
         await provider.RefreshAsync(CancellationToken.None);
 
         Assert.Equal("embedded-fallback", provider.Status);
-        Assert.Equal("10.5.67", provider.Current.Version);
+        Assert.Equal("11.1.47", provider.Current.Version);
         Assert.Contains("no matching controller OpenAPI", provider.LastProbeWarning, StringComparison.Ordinal);
     }
 

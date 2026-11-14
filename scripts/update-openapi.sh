@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-version="${1:-10.5.67}"
+version="${1:-11.1.47}"
 source="${2:-https://developer.ui.com/network/v${version}/openapi.json}"
 destination="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)/contracts/unifi-network.openapi.json"
 temporary="$(mktemp "${TMPDIR:-/tmp}/unifi-openapi.XXXXXX")"

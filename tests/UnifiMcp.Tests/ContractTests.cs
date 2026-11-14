@@ -6,11 +6,29 @@ namespace UnifiMcp.Tests;
 public sealed class ContractTests
 {
     [Fact]
+    public void Firewall_flow_reporting_accepts_boolean_and_rejects_invalid_values()
+    {
+        var contract = OpenApiContract.LoadEmbedded();
+        var operation = contract.GetOperation("patchFirewallPolicy", requireRead: false);
+        var path = new Dictionary<string, string>
+        {
+            ["siteId"] = "00000000-0000-0000-0000-000000000001",
+            ["firewallPolicyId"] = "00000000-0000-0000-0000-000000000002"
+        };
+        contract.ValidateAndBuild(operation, path, null,
+            new JsonObject { ["reportFlowEnabled"] = false });
+        Assert.Throws<ContractException>(() => contract.ValidateAndBuild(operation, path, null,
+            new JsonObject { ["reportFlowEnabled"] = "not-a-boolean" }));
+        Assert.Throws<ContractException>(() => contract.ValidateAndBuild(operation, path, null,
+            new JsonObject { ["reportFlowEnabled"] = false, ["unreviewedField"] = true }));
+    }
+
+    [Fact]
     public void Embedded_contract_contains_every_published_operation()
     {
         var contract = OpenApiContract.LoadEmbedded();
 
-        Assert.Equal("10.5.67", contract.Version);
+        Assert.Equal("11.1.47", contract.Version);
         Assert.Equal(41, contract.ReadCount);
         Assert.Equal(32, contract.WriteCount);
         Assert.Equal(73, contract.Operations.Count);

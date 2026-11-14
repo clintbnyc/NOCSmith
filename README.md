@@ -13,7 +13,7 @@ Give AI assistants structured access to network inventory, diagnostics, history,
 and carefully controlled changes—without turning your controller into an
 open-ended API proxy.
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-stdio%20%7C%20Streamable%20HTTP-6E56CF)
 ![UniFi Network](https://img.shields.io/badge/UniFi-Network-0559C9?logo=ubiquiti&logoColor=white)
 ![Security model](https://img.shields.io/badge/security-threat%20modeled-2E7D32)
@@ -189,9 +189,9 @@ checkout path, `UNIFI_*` configuration variables, legacy executable/assembly
 names, and existing deployment paths remain `unifi-mcp` compatibility
 identifiers until a separately planned runtime migration.
 
-- Runtime: .NET 10
+- Runtime: .NET 11
 - MCP transports: stdio and stateless Streamable HTTP
-- Embedded fallback contract: UniFi Network 10.5.67
+- Embedded fallback contract: UniFi Network 11.1.47
 - Local API: official Network Integration API over validated HTTPS
 - Optional cloud API: UniFi Site Manager stable v1, read-only
 - Journal: SQLite WAL on a private local filesystem

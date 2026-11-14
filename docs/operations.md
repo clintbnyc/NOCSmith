@@ -35,7 +35,7 @@ calibration used during security reviews.
 
 ## Prerequisites
 
-- .NET SDK 10.0.302 or a compatible 10.0 patch release
+- .NET SDK 11.0.100 or a compatible 11.0 patch release
 - 1Password for Mac with an Environment and local `.env` destination
 - Docker Engine with Compose for the optional Pinode deployment
 - A UniFi Network Integration API key created in **Network > Settings > Control Plane > Integrations**
@@ -303,11 +303,9 @@ store requires a successful truncating WAL checkpoint and fully reclaims
 already-free pages. If an active reader pins an oversized WAL, collection
 fails closed without deleting another historical collection.
 
-The locked dependency graph uses `Microsoft.Data.Sqlite` 10.0.10 and explicitly
-pins `SQLitePCLRaw.bundle_e_sqlite3` 2.1.12. The explicit native-bundle pin
-avoids the vulnerable 2.1.11 native SQLite package otherwise selected by the
-10.0.10 metapackage; vulnerability warnings remain errors and are not
-suppressed.
+The locked dependency graph uses `Microsoft.Data.Sqlite` 11.0.0 and explicitly
+pins its compatible `SQLitePCLRaw.bundle_e_sqlite3` 3.0.5 dependency.
+Vulnerability warnings remain errors and are not suppressed.
 
 #### Scheduled collection
 
@@ -359,7 +357,7 @@ Run the live diagnostic without printing secrets:
 
 ```sh
 /usr/local/share/dotnet/dotnet \
-  src/UnifiMcp/bin/Release/net10.0/unifi-mcp.dll \
+  src/UnifiMcp/bin/Release/net11.0/unifi-mcp.dll \
   --env-file=/Users/cbeilman/source/personal/unifi-mcp/.env \
   doctor
 ```
@@ -369,7 +367,7 @@ Run the live diagnostic without printing secrets:
 ## Pinode container deployment
 
 The tracked Compose profile builds a multi-stage ARM64-compatible image from
-digest-pinned .NET 10 SDK and ASP.NET runtime images. The runtime is non-root,
+digest-pinned .NET 11 SDK and ASP.NET runtime images. The runtime is non-root,
 read-only, drops every Linux capability, enables `no-new-privileges`, and uses
 a private Unix socket for the Tailscale Serve backend. It does not publish a
 Docker port to the LAN. The container reaches UniFi
@@ -513,14 +511,14 @@ can require conservative approval.
 
 ## OpenAPI contract
 
-The repository vendors Ubiquiti Network OpenAPI `10.5.67`, matching the active Network application, with 41 GET and 32 write operations. At startup the connector reads `/v1/info` and first probes the authenticated controller document at `/proxy/network/api-docs/integration.json`, followed by older integration-relative contract locations. Controller contract responses are capped at 2 MiB. A controller document is used only when both versions are non-empty and exactly match the live Network application, and then only to supplement response-schema capability detection for the same reviewed operation ID, method, and path. Response-schema graphs are limited to 4,096 reachable schema nodes and 16,384 traversal states per capability query; malformed or excessive graphs fall back to the embedded contract. Operation IDs, methods, paths, parameters, and request schemas always come from the reviewed embedded contract. Request objects reject undeclared properties by default, while annotation-only schema placeholders remain available for discriminator refinement and explicit JSON null values are validated against nullable schema semantics. Capabilities, read-response metadata, snapshots, and `doctor` report the machine-readable contract status.
+The repository vendors Ubiquiti Network OpenAPI `11.1.47`, retrieved from the controller on 2026-11-13, with 41 GET and 32 write operations. At startup the connector reads `/v1/info` and first probes the authenticated controller document at `/proxy/network/api-docs/integration.json`, followed by older integration-relative contract locations. Controller contract responses are capped at 2 MiB. A controller document is used only when both versions are non-empty and exactly match the live Network application, and then only to supplement response-schema capability detection for the same reviewed operation ID, method, and path. Response-schema graphs are limited to 4,096 reachable schema nodes and 16,384 traversal states per capability query; malformed or excessive graphs fall back to the embedded contract. Operation IDs, methods, paths, parameters, and request schemas always come from the reviewed embedded contract. Request objects reject undeclared properties by default, while annotation-only schema placeholders remain available for discriminator refinement and explicit JSON null values are validated against nullable schema semantics. Capabilities, read-response metadata, snapshots, and `doctor` report the machine-readable contract status.
 
 The `10.5.67` review found the same 73 method/path operations and 379 component schemas as `10.4.57`. Its semantic schema changes correct recursive filter-expression references and add the `SHELLY` classification; it does not add official client history or traffic counters, client groups, System Logs, device/client notes, switch-port VLAN/profile/watt telemetry, custom switch-port labels, STP details, or the RF/DHCP fields used by Wi-Fi diagnostics. Those adapters therefore remain private, opt-in, projected, and provenance-labelled. The connector detects adopted-device label and STP capabilities from response-schema paths instead of hard-coding a version. Missing fields are reported with `source`, `scope`, `resolutionStatus`, `resolvedBy`, and `stillMissing` metadata. Successful legacy enrichment resolves labels and the projected STP-related fields separately under `_connector.legacyReadEnrichment`; the normalized UniFi UI Edge/Participant role remains explicitly unresolved.
 
 Refresh is an explicit review step:
 
 ```sh
-./scripts/update-openapi.sh 10.5.67 /absolute/path/to/openapi.json
+./scripts/update-openapi.sh 11.1.47 /absolute/path/to/openapi.json
 dotnet test UnifiMcp.slnx
 git diff -- contracts/unifi-network.openapi.json
 ```
@@ -640,3 +638,10 @@ default_tools_approval_mode = "writes"
 ```
 
 Restart Codex after registration and approve the 1Password prompt when the connector first reads the mount. The durable Mac configuration and runbook should be updated only after `doctor` and representative MCP calls succeed.
+
+The 11.1.47 contract retains 41 GET and 32 write operations. Changes include
+firewall flow reporting and source-domain filters, switch-stack units and LAG
+member schemas, WAN references, and wireless radio power modes and 802.11ah.
+Private-adapter verification versions remain historical evidence, not claims
+of live validation against 11.1.47. Site Manager uses its independent stable-v1
+API; Network application version numbers do not version Site Manager.

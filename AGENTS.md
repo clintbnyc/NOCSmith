@@ -17,7 +17,7 @@ workspace instructions in `../AGENTS.md` and `/Users/cbeilman/source/AGENTS.md`.
 
 ## Architecture
 
-- `src/UnifiMcp/` contains the .NET 10 server and command-line entry points.
+- `src/UnifiMcp/` contains the .NET 11 server and command-line entry points.
 - `src/UnifiMcp/Api/` contains controller and Site Manager clients. Keep
   upstream request construction inside these reviewed boundaries.
 - `src/UnifiMcp/Contracts/` loads and validates the official UniFi OpenAPI
