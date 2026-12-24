@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds, tags, and pushes the ARM64 container image to the private registry.
+# Builds, tags, and pushes the ARM64 container image to GHCR.
 # Usage: ./scripts/publish.sh [tag]
 
 TAG="${1:-latest}"
-IMAGE_NAME="unifi-mcp"
-REGISTRY="docker-registry.webbman.nyc:443"
-FULL_IMAGE="${REGISTRY}/${IMAGE_NAME}:${TAG}"
+IMAGE_NAME="nocsmith"
+REGISTRY="ghcr.io"
+NAMESPACE="clintbnyc"
+FULL_IMAGE="${REGISTRY}/${NAMESPACE}/${IMAGE_NAME}:${TAG}"
 REPOSITORY_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "==> Building ${IMAGE_NAME}:${TAG}"

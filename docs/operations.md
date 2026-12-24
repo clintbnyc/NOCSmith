@@ -132,7 +132,10 @@ over each returned classification, with a maximum limit of 200. The controller
 history response itself is capped at 10,000 records. Absence classifications
 additionally require a complete single-page envelope with `offset=0`, `count`
 matching `data`, a positive `limit`, `totalCount=count`, `hasMore=false`, and
-no continuation token. Unwrapped arrays, missing completeness metadata, and
+no continuation token. Network `11.2.51` returned an unwrapped history array.
+The journal reports `historyCompletenessUnknown` for that form and retains
+validated observations. An empty array provides no evidence of client absence.
+Unwrapped arrays, missing completeness metadata, and
 partial or contradictory pagination remain positive evidence only for journal
 collection; the interactive history action returns `status: notSupported`
 with empty classifications. Official current-client pages must also match
@@ -172,7 +175,9 @@ endpoint or unrecognized history, current-client, or group response returns
 failing source; raw private records are never returned.
 
 `unifi_client_groups` separately sends a fixed GET to
-`/proxy/network/v2/api/site/{site}/network-members-groups`. Network `10.5.67`
+`/proxy/network/v2/api/site/{site}/network-members-groups`. The group reader
+and journal accept the UUIDs observed on Network `11.2.51` and legacy
+24-character hexadecimal IDs. Network `10.5.67`
 was live-verified to accept the existing Integration API key and return 14
 configured groups with group ID, name, type, and member MAC addresses. The
 `list` action returns projected group definitions and can optionally include
@@ -535,9 +540,10 @@ not silently refresh the embedded contract at runtime.
 
 The [container publishing workflow](../.github/workflows/publish-container.yml)
 publishes multi-architecture images to
-`ghcr.io/clintbnyc/nocsmith`. It is a publishing boundary only: it does not
-deploy the image, restart a connector, update Compose, or replace the separate
-ARM64 private-registry path in `scripts/publish.sh`.
+`ghcr.io/clintbnyc/nocsmith`. Deployment is a separate step.
+
+For a manual ARM64 push to the same package, run `./scripts/publish.sh [tag]`.
+The script uses `latest` when the tag is omitted.
 
 A published stable GitHub release must use `vMAJOR.MINOR.PATCH` or
 `MAJOR.MINOR.PATCH`, match both declared application versions, and point to a

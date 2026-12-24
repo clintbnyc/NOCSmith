@@ -616,9 +616,10 @@ public sealed partial class ClientHistoryReadService
         var totalMemberships = 0;
         foreach (var source in sourceRecords)
         {
-            var id = ReadOptionalText(source, "id")
+            var upstreamId = ReadOptionalText(source, "id")
                 ?? throw new ContractException("Private UniFi client-group record did not include id.");
-            if (!GroupIdPattern().IsMatch(id) || !seenIds.Add(id))
+            var id = PrivateReadResponseParser.NormalizeClientGroupId(upstreamId);
+            if (id is null || !seenIds.Add(id))
             {
                 throw new ContractException("Private UniFi client-group response included an invalid or duplicate id.");
             }
@@ -1227,9 +1228,6 @@ public sealed partial class ClientHistoryReadService
 
     [GeneratedRegex("^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$", RegexOptions.CultureInvariant)]
     private static partial Regex MacAddressPattern();
-
-    [GeneratedRegex("^[0-9a-fA-F]{24}$", RegexOptions.CultureInvariant)]
-    private static partial Regex GroupIdPattern();
 
     private sealed record ConnectedReadResult(
         IReadOnlyList<ConnectedClient> Clients,

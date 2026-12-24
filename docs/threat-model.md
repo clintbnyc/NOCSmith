@@ -335,7 +335,11 @@ failure, explicit source/authority metadata, nullable version-drift behavior,
 and separation of current, historical, and group-membership grains. Private
 client-history absence classifications require a complete single-page
 envelope with consistent offset, count, limit, total count, `hasMore`, and
-continuation metadata. Unknown or partial history completeness remains
+continuation metadata. Bare arrays provide no completeness metadata, including
+when they contain zero records. Client-group IDs must be legacy 24-character
+hexadecimal IDs or nonzero UUIDs in hyphenated form. UUIDs are normalized before
+duplicate checks to prevent case variants from becoming separate groups.
+Unknown or partial history completeness remains
 positive evidence only, cannot make a journal collection complete, and does
 not produce interactive offline or missing-history classifications. Wi-Fi
 diagnostics combine only fixed active-client and device resources, discard
@@ -453,7 +457,7 @@ repository pins locked packages, treats warnings as errors, explicitly pins
 the native SQLite bundle, and digest-pins both container stages. The OpenAPI
 update script downloads over HTTPS and validates document shape and the
 expected version before replacement. Publishing scripts can install a local
-release or push an ARM64 image to a private registry. The GitHub release
+release or push an ARM64 image to `ghcr.io/clintbnyc/nocsmith`. The GitHub release
 workflow is a separate boundary that can publish `linux/amd64` and
 `linux/arm64` images to GHCR. Stable releases publish exact-version,
 full-commit SHA, and `latest` tags; manual runs publish only the full-commit SHA
