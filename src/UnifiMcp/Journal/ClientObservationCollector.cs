@@ -328,6 +328,16 @@ public sealed partial class ClientObservationCollector
                     }));
             }
 
+            if (response is JsonArray)
+            {
+                return Incomplete(
+                    ClientObservationSource.UiHistory,
+                    records,
+                    "historyCompletenessUnknown",
+                    "The bounded UI-history source returned an array without completeness metadata.",
+                    maclessTeleportRecordsSuppressed: maclessTeleportRecordsSuppressed);
+            }
+
             PrivateReadResponseParser.ValidateCompleteSinglePage(
                 response,
                 sourceRecords.Count,
@@ -382,8 +392,8 @@ public sealed partial class ClientObservationCollector
             var totalMemberships = 0;
             foreach (var source in sourceRecords)
             {
-                var id = ReadText(source, "id");
-                if (!GroupIdPattern().IsMatch(id) || !ids.Add(id))
+                var id = PrivateReadResponseParser.NormalizeClientGroupId(ReadText(source, "id"));
+                if (id is null || !ids.Add(id))
                 {
                     throw new ContractException(
                         "Private client-group response contained an invalid or duplicate ID.");
@@ -482,7 +492,7 @@ public sealed partial class ClientObservationCollector
         IReadOnlyList<T> records,
         string errorCode,
         string errorMessage,
-        Exception exception,
+        Exception? exception = null,
         int duplicateRecordsSuppressed = 0,
         int maclessTeleportRecordsSuppressed = 0) =>
         new(
@@ -666,7 +676,4 @@ public sealed partial class ClientObservationCollector
 
     [GeneratedRegex("^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$", RegexOptions.CultureInvariant)]
     private static partial Regex MacAddressPattern();
-
-    [GeneratedRegex("^[0-9a-fA-F]{24}$", RegexOptions.CultureInvariant)]
-    private static partial Regex GroupIdPattern();
 }

@@ -238,17 +238,31 @@ public sealed class ClientObservationCollectorTests
         Assert.Equal(CollectionSourceStatus.Partial, result.OverallStatus);
     }
 
-    [Fact]
-    public async Task Unwrapped_history_array_is_positive_evidence_only()
+    [Theory]
+    [InlineData(true, CollectionSourceStatus.Partial)]
+    [InlineData(false, CollectionSourceStatus.Failed)]
+    public async Task Collection_accepts_uuid_groups_and_preserves_evidence_from_unwrapped_history(
+        bool hasHistoryRecord,
+        CollectionSourceStatus expectedHistoryStatus)
     {
+        var history = new JsonArray();
+        if (hasHistoryRecord)
+        {
+            history.Add(new JsonObject
+            {
+                ["mac"] = "02:00:00:00:00:01",
+                ["last_seen"] = Now.AddMinutes(-5).ToUnixTimeSeconds()
+            });
+        }
+
         var client = new ObservationClient
         {
             WrapHistoryResponse = false,
-            History = new JsonArray(new JsonObject
-            {
-                ["mac"] = "aa:bb:cc:dd:ee:01",
-                ["last_seen"] = Now.AddMinutes(-5).ToUnixTimeSeconds()
-            })
+            History = history,
+            Connected = new JsonArray(Connected("02:00:00:00:00:02", "Laptop", "192.0.2.1")),
+            Groups = new JsonArray(
+                Group("AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE", "New", "02:00:00:00:00:02"),
+                Group("0123456789abcdef01234567", "Legacy"))
         };
 
         var result = await CreateCollector(client).CollectAsync(
@@ -256,9 +270,37 @@ public sealed class ClientObservationCollectorTests
             24,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CollectionSourceStatus.Partial, result.History.Status);
-        Assert.Single(result.History.Records);
-        Assert.NotEqual(CollectionSourceStatus.Complete, result.OverallStatus);
+        Assert.Equal(CollectionSourceStatus.Complete, result.Connected.Status);
+        Assert.Single(result.Connected.Records);
+        Assert.Equal(CollectionSourceStatus.Complete, result.Groups.Status);
+        Assert.Equal(
+            new[] { "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "0123456789abcdef01234567" },
+            result.Groups.Records.Select(group => group.GroupId));
+        Assert.Equal(expectedHistoryStatus, result.History.Status);
+        Assert.Equal("historyCompletenessUnknown", result.History.ErrorCode);
+        Assert.Equal(history.Count, result.History.Records.Count);
+        Assert.All(result.History.Records, record => Assert.Equal("historyEvidence", record.State));
+        Assert.Equal(CollectionSourceStatus.Partial, result.OverallStatus);
+    }
+
+    [Theory]
+    [InlineData("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")]
+    [InlineData("00000000-0000-0000-0000-000000000000")]
+    [InlineData("{aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee}")]
+    public async Task Collection_keeps_valid_group_evidence_when_a_later_id_is_duplicate_or_invalid(string invalidId)
+    {
+        var client = new ObservationClient
+        {
+            Groups = new JsonArray(
+                Group("AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE", "First"),
+                Group(invalidId, "Rejected"))
+        };
+
+        var result = await CreateCollector(client).CollectAsync(null, 24, TestContext.Current.CancellationToken);
+
+        Assert.Equal(CollectionSourceStatus.Partial, result.Groups.Status);
+        Assert.Equal("unrecognizedResponseContract", result.Groups.ErrorCode);
+        Assert.Equal("First", Assert.Single(result.Groups.Records).Name);
     }
 
     [Fact]

@@ -33,6 +33,8 @@ public sealed class ClientGroupReadServiceTests
             .OfType<JsonObject>()
             .Single(group => group["id"]!.GetValue<string>() == "111111111111111111111111");
         Assert.Equal(2, withIot["members"]!.AsArray().Count);
+        Assert.Contains(withData["data"]!.AsArray(), group =>
+            group?["id"]?.GetValue<string>() == "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
         Assert.Equal(2, client.GroupReadCount);
         Assert.Equal("v2/api/site/{site}/network-members-groups", withData["_connector"]!["fixedResource"]!.GetValue<string>());
         Assert.False(withData["_connector"]!["rawResponseReturned"]!.GetValue<bool>());
@@ -117,7 +119,7 @@ public sealed class ClientGroupReadServiceTests
             },
             new JsonObject
             {
-                ["id"] = "222222222222222222222222",
+                ["id"] = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE",
                 ["name"] = "Homekit",
                 ["type"] = "CLIENTS",
                 ["members"] = new JsonArray("44:73:d6:23:33:c5", "00:11:22:33:44:55")

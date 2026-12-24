@@ -250,9 +250,10 @@ public sealed partial class ClientGroupReadService
 
         foreach (var record in records)
         {
-            var id = ReadText(record, "id")
+            var upstreamId = ReadText(record, "id")
                 ?? throw new ContractException("Private UniFi client-group record did not include id.");
-            if (!GroupIdPattern().IsMatch(id))
+            var id = PrivateReadResponseParser.NormalizeClientGroupId(upstreamId);
+            if (id is null)
             {
                 throw new ContractException("Private UniFi client-group record included an invalid id.");
             }
@@ -386,9 +387,6 @@ public sealed partial class ClientGroupReadService
 
     [GeneratedRegex("^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$", RegexOptions.CultureInvariant)]
     private static partial Regex MacAddressPattern();
-
-    [GeneratedRegex("^[0-9a-fA-F]{24}$", RegexOptions.CultureInvariant)]
-    private static partial Regex GroupIdPattern();
 
     private sealed record ClientGroup(string Id, string Name, string Type, IReadOnlyList<string> Members);
 

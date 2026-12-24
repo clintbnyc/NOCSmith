@@ -1,10 +1,23 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using UnifiMcp.Contracts;
 
 namespace UnifiMcp.Api;
 
-internal static class PrivateReadResponseParser
+internal static partial class PrivateReadResponseParser
 {
+    public static string? NormalizeClientGroupId(string id)
+    {
+        if (LegacyClientGroupIdPattern().IsMatch(id))
+        {
+            return id;
+        }
+
+        return Guid.TryParseExact(id, "D", out var uuid) && uuid != Guid.Empty
+            ? uuid.ToString("D")
+            : null;
+    }
+
     public static IReadOnlyList<JsonObject> ReadRecords(JsonNode? response)
     {
         var data = response switch
@@ -107,4 +120,7 @@ internal static class PrivateReadResponseParser
             !value.TryGetValue<string>(out var token) ||
             !string.IsNullOrWhiteSpace(token);
     }
+
+    [GeneratedRegex("\\A[0-9a-fA-F]{24}\\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LegacyClientGroupIdPattern();
 }
